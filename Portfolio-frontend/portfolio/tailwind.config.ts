@@ -9,8 +9,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
         ink: "#0E1621",
         line: "#24313F",
         paper: "#E8E3D5",

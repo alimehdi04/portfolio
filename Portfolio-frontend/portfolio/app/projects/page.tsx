@@ -1,24 +1,24 @@
 import { getAllProjects, ProjectRows } from '@/components/Projects';
+import PageHeader from '@/components/PageHeader';
 
 export const revalidate = 60;
 
 export const metadata = {
-  title: 'Projects | Ali Mehdi Naqvi',
+  title: 'Projects',
+  description:
+    'Projects by Ali Mehdi Naqvi: RAGForge, vtest-agent, FetchMyOffer, Extracto, ClaimCheck and earlier web work.',
 };
 
 export default async function ProjectsPage() {
   const projects = await getAllProjects();
 
   return (
-    <section className="min-h-screen bg-ink text-paper">
-      <div className="mx-auto max-w-6xl px-6 pb-20 pt-32 sm:px-8 md:pt-40">
-        <h1 className="text-4xl font-extrabold tracking-[-0.02em] sm:text-6xl">Projects</h1>
-        <p className="mt-6 max-w-[40rem] leading-relaxed text-muted">
-          What I&apos;ve built, with the numbers I measured. Newer backend and AI work first,
-          then earlier web projects.
-        </p>
-        <ProjectRows projects={projects} />
-      </div>
-    </section>
+    <div className="mx-auto max-w-6xl px-6 pb-24 sm:px-8">
+      <PageHeader
+        title="Projects"
+        intro="What I've built, with the numbers I measured. Newer backend and AI work first, then earlier web projects."
+      />
+      <ProjectRows projects={projects} headingLevel={2} />
+    </div>
   );
 }

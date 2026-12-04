@@ -1,166 +1,179 @@
-// Import required dependencies
-import { client } from "@/sanity"; // Sanity client for data fetching
-import React from "react";
+import { client } from '@/sanity';
+import PageHeader from '@/components/PageHeader';
+import { formatMonthYear } from '@/lib/site';
 
-// Type Definitions for Profile Data
+export const revalidate = 60;
+
+export const metadata = {
+  title: 'About',
+  description:
+    'Ali Mehdi Naqvi: final-year Computer Engineering student at Jamia Millia Islamia. Experience, education and skills.',
+};
+
 interface Experience {
-  company: string;    // Company name where experience was gained
-  role: string;       // Job title/role at the company
-  description: string; // Description of responsibilities and achievements
-  startDate: string;  // Start date of the position
-  endDate: {         // End date structure with flexibility for current positions
-    isPresent: boolean; // Flag to indicate if this is the current position
-    date?: string;    // Optional end date if not present position
-  };
+  _key: string;
+  company: string;
+  role: string;
+  location?: string;
+  startDate?: string;
+  endDate?: { isPresent?: boolean; date?: string };
+  highlights?: string[];
+  description?: string;
 }
 
 interface Profile {
-  name: string;      // Full name of the profile owner
-  skills: string[];  // Array of technical skills
-  experience: Experience[]; // Array of work experiences
+  name?: string;
+  bio?: string[];
+  experience?: Experience[];
+  education?: { _key: string; degree: string; school: string; location?: string; graduation?: string }[];
+  skills?: string[];
+  achievements?: { _key: string; text: string; href?: string }[];
 }
 
-/**
- * Fetches profile data from Sanity CMS
- * @returns Promise<Profile> Profile data including name, skills, and experiences
- */
-const getProfileData = async (): Promise<Profile> => {
-  // GROQ query to fetch first profile document
-  // [0] selects the first document as we expect only one profile
-  const query = `*[_type == "profile"][0]{
-    name,
-    skills,
-    experience[] {
-      company,
-      role,
-      description,
-      startDate,
-      endDate {
-        isPresent,
-        date
-      }
-    }
-  }`;
-  return await client.fetch<Profile>(query);
-};
+const query = `*[_type == "profile"][0]{
+  name, bio, experience, education, skills, achievements
+}`;
 
-const AboutPage = async () => {
-  const profile = await getProfileData();
+function period(exp: Experience) {
+  const start = formatMonthYear(exp.startDate);
+  const end = exp.endDate?.isPresent ? 'now' : formatMonthYear(exp.endDate?.date);
+  return [start, end].filter(Boolean).join(' to ');
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-2xl font-bold sm:text-3xl">{children}</h2>;
+}
+
+export default async function AboutPage() {
+  const profile = (await client.fetch<Profile | null>(query, {}, { next: { revalidate: 60 } })) ?? {};
 
   return (
-    // Main container with maximum width and centered content
-    <div className="max-w-4xl mx-auto py-10 px-6">
-      <h1 className="text-4xl font-bold text-center mb-8">About Me</h1>
-      {/* Container for all sections with consistent spacing */}
-      <div className="space-y-6 text-gray-800 text-lg">
-        {/* Introduction Section */}
-        <section className="bg-gray-200 p-6 rounded-lg shadow-md">
-          <h2 className="text-3xl font-semibold mb-4 text-gray-900">Who I Am</h2>
-          <p>
-            {/* Personal introduction with highlighted text */}
-            Hi, my name is <strong>{profile.name}</strong>. I am a passionate{" "}
-            <strong className="text-indigo-600">Web Developer</strong> currently pursuing a{" "}
-            <strong className="text-indigo-600">B.Tech in Computer Science Engineering</strong> at{" "}
-            <strong className="text-indigo-600">Jamia Millia Islamia</strong>, New Delhi. I thrive on coding
-            unique solutions and solving problems through engaging, hands-on projects. These projects give me
-            practical experience and allow me to push the boundaries of modern web development tools, all
-            while refining my skills and staying at the forefront of the field.
-          </p>
-        </section>
+    <div className="mx-auto max-w-6xl px-6 pb-24 sm:px-8">
+      <PageHeader title="About" />
 
-        {/* Skills Section */}
-        <section className="bg-gray-200 p-6 rounded-lg shadow-md">
-          <h2 className="text-3xl font-semibold mb-4 text-gray-900">Skills</h2>
-          <p>My technical toolkit includes:</p>
-          {/* Mapping through skills array to create bullet points */}
-          <ul className="list-disc ml-6">
-            {profile.skills.map((skill, index) => (
-              <li key={index}>{skill}</li>
+      {profile.bio && profile.bio.length > 0 && (
+        <div className="mt-8 max-w-[40rem] space-y-4 text-lg leading-relaxed">
+          {profile.bio.map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a
+          href="/resume.pdf"
+          download="Ali-Mehdi-Naqvi-Resume.pdf"
+          className="rounded-sm bg-amber px-5 py-3 font-semibold text-ink hover:bg-paper"
+        >
+          Download resume
+        </a>
+        <a
+          href="mailto:alimehdinaqvi05@gmail.com"
+          className="rounded-sm border border-paper/40 px-5 py-3 font-semibold hover:border-amber hover:text-amber"
+        >
+          Email me
+        </a>
+      </div>
+
+      {profile.experience && profile.experience.length > 0 && (
+        <section className="mt-20" aria-labelledby="experience">
+          <SectionTitle>
+            <span id="experience">Experience</span>
+          </SectionTitle>
+          <ol className="mt-6 border-t border-line">
+            {profile.experience.map((exp) => (
+              <li
+                key={exp._key}
+                className="grid gap-x-12 gap-y-3 border-b border-line py-8 lg:grid-cols-[16rem_1fr]"
+              >
+                <div>
+                  <p className="font-mono text-sm text-muted">{period(exp)}</p>
+                  {exp.location && <p className="mt-1 font-mono text-sm text-muted">{exp.location}</p>}
+                </div>
+                <div className="max-w-[44rem]">
+                  <h3 className="text-xl font-bold">{exp.role}</h3>
+                  <p className="mt-1 text-muted">{exp.company}</p>
+                  {exp.highlights && exp.highlights.length > 0 ? (
+                    <ul className="mt-4 space-y-2 leading-relaxed">
+                      {exp.highlights.map((line, i) => (
+                        <li key={i} className="border-l-2 border-line pl-4">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    exp.description && <p className="mt-4 leading-relaxed">{exp.description}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <div className="mt-20 grid gap-16 lg:grid-cols-2">
+        {profile.education && profile.education.length > 0 && (
+          <section aria-labelledby="education">
+            <SectionTitle>
+              <span id="education">Education</span>
+            </SectionTitle>
+            <ul className="mt-6 border-t border-line">
+              {profile.education.map((edu) => (
+                <li key={edu._key} className="border-b border-line py-6">
+                  <p className="font-bold">{edu.degree}</p>
+                  <p className="mt-1 text-muted">
+                    {[edu.school, edu.location].filter(Boolean).join(', ')}
+                  </p>
+                  {edu.graduation && (
+                    <p className="mt-1 font-mono text-sm text-muted">Graduating {edu.graduation}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {profile.achievements && profile.achievements.length > 0 && (
+          <section aria-labelledby="achievements">
+            <SectionTitle>
+              <span id="achievements">Achievements</span>
+            </SectionTitle>
+            <ul className="mt-6 border-t border-line">
+              {profile.achievements.map((item) => (
+                <li key={item._key} className="border-b border-line py-6">
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-line underline-offset-4 hover:text-amber"
+                    >
+                      {item.text}
+                    </a>
+                  ) : (
+                    item.text
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      {profile.skills && profile.skills.length > 0 && (
+        <section className="mt-20" aria-labelledby="skills">
+          <SectionTitle>
+            <span id="skills">Tools I&apos;ve used in these projects</span>
+          </SectionTitle>
+          <ul className="mt-6 flex max-w-[52rem] flex-wrap gap-2 font-mono text-sm text-muted">
+            {profile.skills.map((skill) => (
+              <li key={skill} className="rounded-sm border border-line px-2.5 py-1">
+                {skill}
+              </li>
             ))}
           </ul>
         </section>
-
-        {/* Experience Section */}
-        <section className="bg-gray-200 p-6 rounded-lg shadow-md">
-          <h2 className="text-3xl font-semibold mb-4 text-gray-900">Experience</h2>
-          {/* Mapping through experiences array to display work history */}
-          {profile.experience.map((exp, index) => (
-            <div key={index} className="mb-6">
-              <h3 className="font-bold text-xl text-gray-800">{exp.company}</h3>
-              <div className="ml-6">
-                <p className="text-sm italic text-gray-600">{exp.role}</p>
-                <p className="text-gray-700">{exp.description}</p>
-                {/* Conditional rendering for end date based on isPresent flag */}
-                <p className="text-sm text-gray-600">
-                  <span>From: {new Date(exp.startDate).toLocaleDateString()}</span>
-                  {exp.endDate.isPresent ? (
-                    <span> - Present</span>
-                  ) : (
-                    <span> - {exp.endDate.date ? new Date(exp.endDate.date).toLocaleDateString() : "N/A"}</span>
-                  )}
-                </p>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Education Section */}
-        <section className="bg-gray-200 p-6 rounded-lg shadow-md">
-          <h2 className="text-3xl font-semibold mb-4 text-gray-900">Education</h2>
-          <p>
-            <strong>B.Tech in Computer Science Engineering</strong>
-            <br />
-            Jamia Millia Islamia, New Delhi (Expected Graduation: 2027)
-          </p>
-          <p>
-            <strong>12th Grade (ISC)</strong>
-            <br />
-            St. Peter&apos;s School
-          </p>
-        </section>
-
-        {/* Contact Section with Social Links */}
-        <section className="bg-gray-200 p-6 rounded-lg shadow-md">
-          <h2 className="text-3xl font-semibold mb-4 text-gray-900">Connect with Me</h2>
-          <p>Feel free to reach out or connect with me through these platforms:</p>
-          {/* Social links with proper security attributes for external links */}
-          <ul className="space-y-2">
-            <li>
-              <strong>GitHub:</strong>{" "}
-              <a
-                href="https://github.com/alimehdi04"
-                className="text-blue-600 hover:text-blue-800 underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                alimehdi04
-              </a>
-            </li>
-            <li>
-              <strong>LinkedIn:</strong>{" "}
-              <a
-                href="https://www.linkedin.com/in/alimehdinaqvi/"
-                className="text-blue-600 hover:text-blue-800 underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                linkedin.com/in/alimehdinaqvi
-              </a>
-            </li>
-            <li>
-              <strong>Email:</strong>{" "}
-              <a
-                href="mailto:alimehdinaqvi05@gmail.com"
-                className="text-blue-600 hover:text-blue-800 underline"
-              >
-                alimehdinaqvi05@gmail.com
-              </a>
-            </li>
-          </ul>
-        </section>
-      </div>
+      )}
     </div>
   );
-};
-
-export default AboutPage;
+}
