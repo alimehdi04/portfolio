@@ -1,120 +1,139 @@
-export const revalidate = 60
-// Import required dependencies
-import { client } from '@/sanity'; // Sanity client for fetching data
-import { PortableTextBlock } from '@portabletext/types'; // Type for rich text content
-import { PortableText } from '@portabletext/react'; // Component to render rich text
-import Image from 'next/image';
+import Link from 'next/link';
+import { PortableText } from '@portabletext/react';
+import type { PortableTextBlock } from '@portabletext/types';
+import { client } from '@/sanity';
 
-// Define the Project interface to type-check our data
-interface Project {
-  _id: string;           // Unique identifier for the project
-  title: string;         // Project title
-  slug: string;          // slug. It is an URL-friendly version of the title
-  description: PortableTextBlock[]; // Rich text content for project description
-  image: {              // Project image information
-    asset: {
-      url: string;     // URL of the uploaded image
-    };
-  };
-  projectLink: string;  // Link to live demo
-  githubLink: string;   // Link to GitHub repository
-  createdAt: string;    // Project creation date
+export interface Project {
+  _id: string;
+  title: string;
+  summary?: string;
+  description?: PortableTextBlock[];
+  result?: string;
+  decision?: string;
+  stack?: string[];
+  projectLink?: string;
+  githubLink?: string;
 }
 
-/**
- * Fetches projects from Sanity CMS
- * @returns Promise<Project[]> Array of project objects
- */
-export async function getProjects(): Promise<Project[]> {
-  // GROQ query to fetch projects
-  // _type == "project" filters documents of type "project"
-  // order(createdAt desc) sorts by creation date, newest first
-  // [0...4] limits to first 4 projects
-  const query = `*[_type == "project"] | order(createdAt desc)[0...4]{
-    _id,
-    title,
-    "slug": slug.current,  // Get the current value of the slug
-    description,
-    image {
-      asset->{          // Dereference the asset to get the URL
-        url
-      }
-    },
-    projectLink,
-    githubLink,
-    createdAt
-  }`;
+const fields = `_id, title, summary, description, result, decision, stack, projectLink, githubLink`;
 
-  return await client.fetch<Project[]>(query, {}, { next: { revalidate: 60 } });
+// Featured projects come from Sanity (seeded by Portfolio-Sanity/scripts/seed-projects.ts).
+export async function getFeaturedProjects(): Promise<Project[]> {
+  return client.fetch<Project[]>(
+    `*[_type == "project" && featured == true] | order(order asc){ ${fields} }`,
+    {},
+    { next: { revalidate: 60 } },
+  );
+}
+
+// Every project: featured ones first in their set order, then the rest, newest first.
+export async function getAllProjects(): Promise<Project[]> {
+  return client.fetch<Project[]>(
+    // `featured` is unset (null) on older projects, and null sorts before true,
+    // so rank explicitly instead of ordering by the boolean.
+    `*[_type == "project"] | order(select(featured == true => 0, 1) asc, coalesce(order, 999) asc, createdAt desc){ ${fields} }`,
+    {},
+    { next: { revalidate: 60 } },
+  );
+}
+
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+    >
+      {children}
+    </a>
+  );
+}
+
+export function ProjectRows({ projects }: { projects: Project[] }) {
+  return (
+    <ol className="mt-10 border-t border-line">
+      {projects.map((project) => (
+        <li
+          key={project._id}
+          className="grid gap-x-12 gap-y-4 border-b border-line py-10 lg:grid-cols-[16rem_1fr]"
+        >
+          <div>
+            <h3 className="text-2xl font-bold">{project.title}</h3>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {project.githubLink && (
+                <ExternalLink href={project.githubLink}>Code on GitHub</ExternalLink>
+              )}
+              {project.projectLink && (
+                <ExternalLink href={project.projectLink}>Live site</ExternalLink>
+              )}
+            </div>
+          </div>
+
+          <div className="max-w-[44rem]">
+            {project.result && (
+              <p className="mb-4 border-l-2 border-amber pl-4 text-lg font-semibold leading-snug sm:text-xl">
+                {project.result}
+              </p>
+            )}
+            {project.summary ? (
+              <p className="leading-relaxed text-muted">{project.summary}</p>
+            ) : (
+              project.description && (
+                <div className="space-y-3 leading-relaxed text-muted">
+                  <PortableText value={project.description} />
+                </div>
+              )
+            )}
+            {project.decision && (
+              <p className="mt-4 leading-relaxed">
+                <span className="font-semibold">Why I built it this way: </span>
+                {project.decision}
+              </p>
+            )}
+            {project.stack && project.stack.length > 0 && (
+              <ul className="mt-5 flex flex-wrap gap-2 font-mono text-xs text-muted">
+                {project.stack.map((tech) => (
+                  <li key={tech} className="rounded-sm border border-line px-2 py-1">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export default async function Projects() {
-  const projects = await getProjects();
+  const projects = await getFeaturedProjects();
 
   return (
-    <div className="py-10 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold text-center mb-6">My Projects</h1>
-      {/* Grid layout: 1 column on mobile, 2 columns on medium screens and up */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Map through projects array to create project cards */}
-        {projects.map((project) => (
-          <div
-          key={project._id}
-          className="p-6 border rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-200"
-        >
-          {/* Conditional rendering for project image with fallback */}
-          {project.image?.asset?.url ? (
-            <Image
-              src={project.image.asset.url}
-              alt={project.title}
-              width={192}  
-              height={192}
-              className="w-full h-48 object-cover rounded-md mb-4"
-            />  
-          ) : (
-            // Fallback div when no image is available
-            <div className="w-full h-48 bg-gray-200 rounded-md mb-4 flex items-center justify-center">
-              <span className="text-gray-500">No Image Available</span>
-            </div>
-          )}
-
-          <h2 className="text-xl font-semibold mt-4">{project.title}</h2>
-          {/* Format the creation date */}
-          <p className="text-sm text-gray-500 mt-1">
-            {new Date(project.createdAt).toLocaleDateString()}
-          </p>
-          {/* Render rich text description with 3-line clamp */}
-          <div className="text-gray-400 mt-2 line-clamp-3">
-            <PortableText value={project.description} />
-          </div>
-          {/* Project links section with conditional rendering */}
-          <div className="flex items-center gap-4 mt-4">
-            {project.projectLink && (
-              <a
-                href={project.projectLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-500 hover:underline"
-                aria-label={`Live demo for ${project.title}`}
-              >
-                Live Demo
-              </a>
-            )}
-            {project.githubLink && (
-              <a
-                href={project.githubLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-500 hover:underline"
-                aria-label={`GitHub repository for ${project.title}`}
-              >
-                GitHub
-              </a>
-            )}
-          </div>
+    <section id="projects" className="scroll-mt-16 bg-ink text-paper">
+      <div className="mx-auto max-w-6xl px-6 py-20 sm:px-8 lg:py-28">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 className="text-3xl font-extrabold tracking-[-0.01em] sm:text-4xl">
+            Projects
+          </h2>
+          <Link
+            href="/projects"
+            className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+          >
+            All projects
+          </Link>
         </div>
-        ))}
+
+        {projects.length === 0 ? (
+          <p className="mt-8 text-muted">
+            No featured projects yet. Run the seed script in Portfolio-Sanity, or tick
+            &ldquo;Show on home page&rdquo; on a project in Sanity Studio.
+          </p>
+        ) : (
+          <ProjectRows projects={projects} />
+        )}
       </div>
-    </div>
+    </section>
   );
 }
