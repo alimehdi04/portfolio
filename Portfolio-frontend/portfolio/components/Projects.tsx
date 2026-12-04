@@ -50,7 +50,16 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   );
 }
 
-export function ProjectRows({ projects }: { projects: Project[] }) {
+// `headingLevel` keeps the outline valid: h3 under the home page's "Projects"
+// h2, h2 directly under the /projects page h1.
+export function ProjectRows({
+  projects,
+  headingLevel = 3,
+}: {
+  projects: Project[];
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <ol className="mt-10 border-t border-line">
       {projects.map((project) => (
@@ -59,7 +68,7 @@ export function ProjectRows({ projects }: { projects: Project[] }) {
           className="grid gap-x-12 gap-y-4 border-b border-line py-10 lg:grid-cols-[16rem_1fr]"
         >
           <div>
-            <h3 className="text-2xl font-bold">{project.title}</h3>
+            <Heading className="text-2xl font-bold">{project.title}</Heading>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
               {project.githubLink && (
                 <ExternalLink href={project.githubLink}>Code on GitHub</ExternalLink>
