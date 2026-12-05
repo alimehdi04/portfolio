@@ -84,12 +84,13 @@ click away from anywhere.
 
 - **project**: title, slug, summary, result (required when featured), decision, stack,
   featured, order, githubLink, projectLink, plus the older description and image.
-- **profile** (one document): name, bio paragraphs, experience (company, role, location,
-  dates, highlights), education, skills, achievements.
+- **profile** (one document): name, bio paragraphs, off-the-clock paragraphs, experience
+  (company, role, location, dates, highlights), education, skills, achievements.
 - **blog**: title, slug, content (rich text), createdAt, author.
 - **author**: name, about, image.
 
-Both seed scripts only use facts listed in `CLAUDE.md`. Run them from `Portfolio-Sanity/`
+Both seed scripts use facts listed in `CLAUDE.md`. The one exception is the
+"Off the clock" text in `seed-profile.ts`, which comes from Ali's own account. Run them from `Portfolio-Sanity/`
 after `npx sanity login`:
 
 ```bash
@@ -122,8 +123,8 @@ What changed:
   sessions, 100+ concurrent users, about 70% less LLM context, 300+ LeetCode problems)
   links each one to its source.
 - One visual direction for the whole site: an engineering notebook. Dark ink background,
-  faint graph-paper grid in the hero, warm off-white text, one amber accent, Archivo and
-  IBM Plex Mono. No motion.
+  faint graph-paper grid in the hero, warm off-white text, one accent colour, Archivo and
+  IBM Plex Mono. No motion. (The accent was amber at first; see "Personal touches".)
 - The project section shows the five real projects (RAGForge, vtest-agent, FetchMyOffer,
   Extracto, ClaimCheck) as rows: result line first, then what it does, then the stack.
 - `revalidate` moved into the page file. New resume PDF. Next.js upgraded from 15.1.2 to
@@ -146,7 +147,7 @@ What changed:
   marks the current page, and has a Resume button. The mobile menu has proper labels
   ("Open menu" / "Close menu"), the icons were the wrong way round in the code comments,
   and it closes after you pick a page.
-- **Footer**: says Ali is looking for an internship from January 2027, shows the email,
+- **Footer**: says Ali is available for an internship from January 2027, shows the email,
   links every page and the resume, and adds LeetCode. Removed "Building digital
   experiences that make a difference" and "Built with Next.js and Tailwind CSS".
 - **About**: was a stack of light grey cards with "passionate Web Developer" copy, the old
@@ -166,6 +167,34 @@ What changed:
   Added `robots.txt` and `sitemap.xml`; the missing robots.txt was why the live SEO score
   was 91.
 - Added a "Skip to content" link, a visible focus ring, and a reduced-motion rule.
+
+## Personal touches
+
+Ali supports Liverpool and plays EA FC. These are kept subtle so the engineering work stays
+the focus, and use words and colour only: no club crest, logos, kits, EA FC artwork or
+song lyrics.
+
+- **Accent colour**: red (`#EF5A5F`) replaced amber. The Tailwind token is now `accent`,
+  so classes read `text-accent`, `bg-accent` and so on. It's brighter than the club's own
+  red (`#C8102E`) on purpose: that red is only 3.1:1 on the ink background and fails
+  WCAG AA for text, while `#EF5A5F` is 5.45:1, both as red text on ink and as ink text on
+  a red button.
+- **About**: an "Off the clock" section at the end, from the `offTheClock` field on
+  `profile`. It tells how FIFA in 2022 (a five-star Liverpool with Mohamed Salah) led to
+  watching real matches, and that he still plays EA FC.
+- **404**: the heading reads "Offside. This page doesn't exist."
+- **Footer**: "Available for the January 2027 transfer window.", with a plain line under it
+  for anyone who doesn't follow football.
+- **Hidden pitch**: `components/PitchMarks.tsx` draws faint pitch markings (halfway line,
+  centre circle, boxes, spots, arcs) into the background of the hero and the 404 page. It
+  uses the grid's line colour, so you only see it if you look.
+- **Typed secrets** (home page only, `components/SecretKeys.tsx`): typing `ynwa` shows
+  "YNWA. Back to the code." and typing `salah` shows "Mohamed Salah, number 11. Still my
+  favourite player." for four seconds. Typing inside form fields doesn't trigger it, and
+  nothing on the site hints at it.
+- **Text selection**: highlighted text is ink on red.
+- The lyrics of "You'll Never Walk Alone" are left out on purpose. The song is still under
+  copyright, so only the initials YNWA appear.
 
 ## Checks run
 

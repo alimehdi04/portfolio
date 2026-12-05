@@ -43,7 +43,7 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+      className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-accent"
     >
       {children}
     </a>
@@ -81,7 +81,7 @@ export function ProjectRows({
 
           <div className="max-w-[44rem]">
             {project.result && (
-              <p className="mb-4 border-l-2 border-amber pl-4 text-lg font-semibold leading-snug sm:text-xl">
+              <p className="mb-4 border-l-2 border-accent pl-4 text-lg font-semibold leading-snug sm:text-xl">
                 {project.result}
               </p>
             )}
@@ -128,7 +128,7 @@ export default async function Projects() {
           </h2>
           <Link
             href="/projects"
-            className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+            className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-accent"
           >
             All projects
           </Link>

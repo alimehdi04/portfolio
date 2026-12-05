@@ -13,7 +13,7 @@ export default {
         line: "#24313F",
         paper: "#E8E3D5",
         muted: "#8C99A8",
-        amber: "#F2A93B",
+        accent: "#EF5A5F",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],

@@ -12,7 +12,7 @@ const components: PortableTextComponents = {
     ),
     h3: ({ children }) => <h3 className="mb-3 mt-10 text-xl font-bold">{children}</h3>,
     blockquote: ({ children }) => (
-      <blockquote className="my-6 border-l-2 border-amber pl-4 text-muted">{children}</blockquote>
+      <blockquote className="my-6 border-l-2 border-accent pl-4 text-muted">{children}</blockquote>
     ),
   },
   list: {
@@ -33,7 +33,7 @@ const components: PortableTextComponents = {
         href={value?.href}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-amber underline decoration-line underline-offset-4 hover:text-paper"
+        className="text-accent underline decoration-line underline-offset-4 hover:text-paper"
       >
         {children}
       </a>

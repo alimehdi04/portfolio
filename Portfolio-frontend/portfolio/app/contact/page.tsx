@@ -25,7 +25,7 @@ export default function ContactPage() {
           <h2 className="text-sm font-semibold text-muted">Email</h2>
           <a
             href="mailto:alimehdinaqvi05@gmail.com"
-            className="mt-2 inline-block break-all font-mono text-lg text-amber underline decoration-line underline-offset-4 hover:text-paper sm:text-xl"
+            className="mt-2 inline-block break-all font-mono text-lg text-accent underline decoration-line underline-offset-4 hover:text-paper sm:text-xl"
           >
             alimehdinaqvi05@gmail.com
           </a>
@@ -39,7 +39,7 @@ export default function ContactPage() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono underline decoration-line underline-offset-4 hover:text-amber"
+                    className="font-mono underline decoration-line underline-offset-4 hover:text-accent"
                   >
                     {link.value}
                   </a>
@@ -52,7 +52,7 @@ export default function ContactPage() {
                 <a
                   href="/resume.pdf"
                   download="Ali-Mehdi-Naqvi-Resume.pdf"
-                  className="font-mono underline decoration-line underline-offset-4 hover:text-amber"
+                  className="font-mono underline decoration-line underline-offset-4 hover:text-accent"
                 >
                   Download PDF
                 </a>

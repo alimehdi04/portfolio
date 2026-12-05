@@ -24,7 +24,7 @@ export default function Navbar() {
         aria-label="Main"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-8"
       >
-        <Link href="/" className="font-bold tracking-[-0.01em] hover:text-amber">
+        <Link href="/" className="font-bold tracking-[-0.01em] hover:text-accent">
           Ali Mehdi Naqvi
         </Link>
 
@@ -38,7 +38,7 @@ export default function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={`py-1 ${
                   active
-                    ? "border-b-2 border-amber text-paper"
+                    ? "border-b-2 border-accent text-paper"
                     : "text-muted hover:text-paper"
                 }`}
               >
@@ -49,7 +49,7 @@ export default function Navbar() {
           <a
             href="/resume.pdf"
             download="Ali-Mehdi-Naqvi-Resume.pdf"
-            className="rounded-sm bg-amber px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper"
+            className="rounded-sm bg-accent px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper"
           >
             Resume
           </a>
@@ -89,7 +89,7 @@ export default function Navbar() {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setIsMenuOpen(false)}
                     className={`block border-b border-line py-4 text-lg ${
-                      active ? "text-amber" : "text-paper"
+                      active ? "text-accent" : "text-paper"
                     }`}
                   >
                     {item.name}
@@ -101,7 +101,7 @@ export default function Navbar() {
               <a
                 href="/resume.pdf"
                 download="Ali-Mehdi-Naqvi-Resume.pdf"
-                className="inline-block rounded-sm bg-amber px-4 py-2 font-semibold text-ink"
+                className="inline-block rounded-sm bg-accent px-4 py-2 font-semibold text-ink"
               >
                 Download resume
               </a>
