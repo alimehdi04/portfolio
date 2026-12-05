@@ -53,13 +53,13 @@ export default function Hero() {
             <a
               href="/resume.pdf"
               download="Ali-Mehdi-Naqvi-Resume.pdf"
-              className="rounded-sm bg-amber px-5 py-3 font-semibold text-ink transition-colors hover:bg-paper"
+              className="rounded-sm bg-accent px-5 py-3 font-semibold text-ink transition-colors hover:bg-paper"
             >
               Download resume
             </a>
             <a
               href="mailto:alimehdinaqvi05@gmail.com"
-              className="rounded-sm border border-paper/40 px-5 py-3 font-semibold transition-colors hover:border-amber hover:text-amber"
+              className="rounded-sm border border-paper/40 px-5 py-3 font-semibold transition-colors hover:border-accent hover:text-accent"
             >
               Email me
             </a>
@@ -68,7 +68,7 @@ export default function Hero() {
                 href="https://github.com/alimehdi04"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted underline decoration-line underline-offset-4 hover:text-amber"
+                className="text-muted underline decoration-line underline-offset-4 hover:text-accent"
               >
                 GitHub
               </a>
@@ -76,7 +76,7 @@ export default function Hero() {
                 href="https://linkedin.com/in/alimehdinaqvi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted underline decoration-line underline-offset-4 hover:text-amber"
+                className="text-muted underline decoration-line underline-offset-4 hover:text-accent"
               >
                 LinkedIn
               </a>
@@ -94,7 +94,7 @@ export default function Hero() {
                 key={item.figure}
                 className="grid grid-cols-[5.5rem_1fr] gap-x-4 border-b border-line py-5 sm:grid-cols-[7rem_1fr]"
               >
-                <dt className="font-mono text-2xl font-medium leading-none text-amber sm:text-3xl">
+                <dt className="font-mono text-2xl font-medium leading-none text-accent sm:text-3xl">
                   {item.figure}
                 </dt>
                 <dd>
@@ -104,7 +104,7 @@ export default function Hero() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+                      className="mt-2 inline-block font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-accent"
                     >
                       {item.source}
                     </a>

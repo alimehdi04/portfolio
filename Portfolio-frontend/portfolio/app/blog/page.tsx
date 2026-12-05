@@ -48,7 +48,7 @@ export default async function BlogPage() {
                   {formatDate(post.createdAt)}
                 </time>
                 <div className="max-w-[44rem]">
-                  <h2 className="text-xl font-bold group-hover:text-amber sm:text-2xl">{post.title}</h2>
+                  <h2 className="text-xl font-bold group-hover:text-accent sm:text-2xl">{post.title}</h2>
                   {post.excerpt && (
                     <p className="mt-3 line-clamp-2 leading-relaxed text-muted">{post.excerpt}</p>
                   )}

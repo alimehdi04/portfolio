@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Colours and fonts live in tailwind.config.ts (ink, line, paper, muted, amber). */
+/* Colours and fonts live in tailwind.config.ts (ink, line, paper, muted, accent). */
 html {
   color-scheme: dark;
 }
@@ -21,7 +21,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #F2A93B;
+  outline: 2px solid #EF5A5F;
   outline-offset: 3px;
 }
 

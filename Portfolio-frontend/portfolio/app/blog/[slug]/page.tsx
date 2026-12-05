@@ -52,7 +52,7 @@ export default async function BlogPost({ params }: Props) {
     <article className="mx-auto max-w-[44rem] px-6 pb-24 pt-32 sm:px-8 md:pt-40">
       <Link
         href="/blog"
-        className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-amber"
+        className="font-mono text-sm text-muted underline decoration-line underline-offset-4 hover:text-accent"
       >
         All posts
       </Link>

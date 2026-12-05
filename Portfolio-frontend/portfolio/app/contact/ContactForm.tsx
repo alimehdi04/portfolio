@@ -5,7 +5,7 @@ import { useState } from 'react';
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; message: string };
 
 const fieldClass =
-  'mt-2 block w-full rounded-sm border border-line bg-ink px-4 py-3 text-paper placeholder:text-muted/70 focus:border-amber focus:outline-none';
+  'mt-2 block w-full rounded-sm border border-line bg-ink px-4 py-3 text-paper placeholder:text-muted/70 focus:border-accent focus:outline-none';
 
 export default function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -67,13 +67,13 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={status.kind === 'sending'}
-          className="rounded-sm bg-amber px-6 py-3 font-semibold text-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-sm bg-accent px-6 py-3 font-semibold text-ink hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status.kind === 'sending' ? 'Sending…' : 'Send message'}
         </button>
         <p role="status" aria-live="polite" className="text-sm">
           {status.kind === 'sent' && <span className="text-paper">Message sent. I&apos;ll reply by email.</span>}
-          {status.kind === 'error' && <span className="text-amber">{status.message}</span>}
+          {status.kind === 'error' && <span className="text-accent">{status.message}</span>}
         </p>
       </div>
     </form>

@@ -18,6 +18,13 @@ const profile = defineType({
       description: 'Short paragraphs for the About page. Plain words, no buzzwords.',
     }),
     defineField({
+      name: 'offTheClock',
+      title: 'Off the clock',
+      type: 'array',
+      of: [defineArrayMember({type: 'text', rows: 3})],
+      description: 'One or two short paragraphs about life outside code. Shown at the end of About; hidden when empty.',
+    }),
+    defineField({
       name: 'experience',
       title: 'Experience',
       type: 'array',

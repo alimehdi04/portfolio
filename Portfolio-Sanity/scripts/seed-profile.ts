@@ -21,6 +21,11 @@ const profile = {
     'Most of what I build is backend and AI work: APIs, job queues and retrieval pipelines, and the load tests that show me where they break.',
     "I'm looking for an SDE, backend or AI engineering internship from January 2027, and a full-time role from June 2027.",
   ],
+  // From Ali's own account (Dec 2026), not CLAUDE.md: how he became a Liverpool fan.
+  offTheClock: [
+    'I support Liverpool, and FIFA is the reason. In 2022 I kept picking them in the game because they were a five-star team with Mohamed Salah up front. Then I started watching their real matches, and that was it.',
+    'Salah is still my favourite player. I still play EA FC too.',
+  ],
   experience: [
     {
       _key: 'semanticclimate',

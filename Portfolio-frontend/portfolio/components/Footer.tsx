@@ -18,13 +18,13 @@ export default function Footer() {
     <footer className="border-t border-line bg-ink text-paper">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="text-xl font-bold">Looking for an internship from January 2027.</p>
+          <p className="text-xl font-bold">Available for the January 2027 transfer window.</p>
           <p className="mt-3 max-w-[28rem] leading-relaxed text-muted">
-            SDE, backend or AI engineering. Full-time from June 2027.
+            SDE, backend or AI engineering internship. Full-time from June 2027.
           </p>
           <a
             href="mailto:alimehdinaqvi05@gmail.com"
-            className="mt-5 inline-block font-mono text-sm text-amber underline decoration-line underline-offset-4 hover:text-paper"
+            className="mt-5 inline-block font-mono text-sm text-accent underline decoration-line underline-offset-4 hover:text-paper"
           >
             alimehdinaqvi05@gmail.com
           </a>
@@ -35,13 +35,13 @@ export default function Footer() {
           <ul className="mt-3 space-y-2">
             {pages.map((page) => (
               <li key={page.href}>
-                <Link href={page.href} className="hover:text-amber">
+                <Link href={page.href} className="hover:text-accent">
                   {page.label}
                 </Link>
               </li>
             ))}
             <li>
-              <a href="/resume.pdf" download="Ali-Mehdi-Naqvi-Resume.pdf" className="hover:text-amber">
+              <a href="/resume.pdf" download="Ali-Mehdi-Naqvi-Resume.pdf" className="hover:text-accent">
                 Resume (PDF)
               </a>
             </li>
@@ -53,7 +53,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2">
             {elsewhere.map((link) => (
               <li key={link.href}>
-                <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-amber">
+                <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
                   {link.label}
                 </a>
               </li>

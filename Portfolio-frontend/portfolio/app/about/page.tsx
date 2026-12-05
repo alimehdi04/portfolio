@@ -24,6 +24,7 @@ interface Experience {
 interface Profile {
   name?: string;
   bio?: string[];
+  offTheClock?: string[];
   experience?: Experience[];
   education?: { _key: string; degree: string; school: string; location?: string; graduation?: string }[];
   skills?: string[];
@@ -31,7 +32,7 @@ interface Profile {
 }
 
 const query = `*[_type == "profile"][0]{
-  name, bio, experience, education, skills, achievements
+  name, bio, offTheClock, experience, education, skills, achievements
 }`;
 
 function period(exp: Experience) {
@@ -63,13 +64,13 @@ export default async function AboutPage() {
         <a
           href="/resume.pdf"
           download="Ali-Mehdi-Naqvi-Resume.pdf"
-          className="rounded-sm bg-amber px-5 py-3 font-semibold text-ink hover:bg-paper"
+          className="rounded-sm bg-accent px-5 py-3 font-semibold text-ink hover:bg-paper"
         >
           Download resume
         </a>
         <a
           href="mailto:alimehdinaqvi05@gmail.com"
-          className="rounded-sm border border-paper/40 px-5 py-3 font-semibold hover:border-amber hover:text-amber"
+          className="rounded-sm border border-paper/40 px-5 py-3 font-semibold hover:border-accent hover:text-accent"
         >
           Email me
         </a>
@@ -146,7 +147,7 @@ export default async function AboutPage() {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline decoration-line underline-offset-4 hover:text-amber"
+                      className="underline decoration-line underline-offset-4 hover:text-accent"
                     >
                       {item.text}
                     </a>
@@ -172,6 +173,19 @@ export default async function AboutPage() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {profile.offTheClock && profile.offTheClock.length > 0 && (
+        <section className="mt-20" aria-labelledby="off-the-clock">
+          <SectionTitle>
+            <span id="off-the-clock">Off the clock</span>
+          </SectionTitle>
+          <div className="mt-6 max-w-[40rem] space-y-4 text-lg leading-relaxed">
+            {profile.offTheClock.map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
         </section>
       )}
     </div>
