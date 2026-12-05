@@ -5,7 +5,7 @@ internship from January 2027 (full-time from June 2027). A recruiter spends abou
 seconds on it, so every page answers three questions: what has he built, does it work,
 and can he explain it.
 
-- Live site: https://portfolio-one-beta-51.vercel.app
+- Live site: https://alimehdinaqvi-me.vercel.app
 - Repo: https://github.com/alimehdi04/portfolio
 
 ## Tech stack
