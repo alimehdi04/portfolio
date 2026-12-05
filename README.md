@@ -1,95 +1,130 @@
-# Portfolio Application
+# Ali Mehdi Naqvi: portfolio
 
-A modern, dynamic portfolio website built with Next.js, TypeScript, and Sanity Studio.
+Personal site for Ali Mehdi Naqvi, a final-year Computer Engineering student at Jamia Millia
+Islamia looking for an SDE, backend or AI engineering internship from January 2027. It shows
+the projects with measured results, a resume, a short blog and a way to get in touch.
 
-## 🚀 Live Demo  
-Check out the live version here: [alimehdinaqvi-me.vercel.app](https://alimehdinaqvi-me.vercel.app)
+**Live:** https://alimehdinaqvi-me.vercel.app
 
-## 🚀 Features
+For the full write-up (pages, content model, design decisions and what was fixed), see
+[docs/project-summary.md](docs/project-summary.md).
 
-- Dynamic content management through Sanity Studio
-- SEO-optimized pages and components
-- Responsive design with TailwindCSS
-- Type-safe development with TypeScript
-- Interactive forms powered by Web3Forms
-- Blog and project showcase sections
-- Fast page loads with Next.js optimizations
+## Stack
 
-## 🛠️ Tech Stack
+- Next.js 15 (App Router) with React 19 and TypeScript
+- Tailwind CSS 3, with Archivo and IBM Plex Mono via `next/font`
+- Sanity 3 for content, queried with GROQ through `next-sanity`
+- Web3Forms for the contact form
+- Hosted on Vercel. Pages refresh from Sanity every 60 seconds, so content edits go live
+  without a redeploy.
 
-- **Frontend Framework:** Next.js
-- **Styling:** TailwindCSS
-- **Programming Language:** TypeScript
-- **CMS:** Sanity Studio
-- **Form Handling:** Web3Forms
-- **Query Language:** GROQ
+## Repo layout
 
-## 📦 Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/alimehdi04/portfolio.git
+```
+Portfolio-frontend/portfolio/   Next.js site (what Vercel deploys)
+Portfolio-Sanity/               Sanity Studio, schemas and seed scripts
+docs/project-summary.md         Project write-up
 ```
 
-2. Install dependencies:
+## Run it locally
+
+You need Node.js 18.18 or newer (20 or newer recommended).
+
+### Site
+
+```bash
+cd Portfolio-frontend/portfolio
+```
+
 ```bash
 npm install
-# or
-yarn install
 ```
 
-3. Set up environment variables:
+Create `Portfolio-frontend/portfolio/.env.local`:
+
 ```bash
-# Create a .env.local file with the following variables
 NEXT_PUBLIC_SANITY_PROJECT_ID=your_sanity_project_id
-NEXT_PUBLIC_SANITY_DATASET=your_dataset_name
-WEB3FORMS_ACCESS_KEY=your_web3forms_key
+NEXT_PUBLIC_SANITY_DATASET=production
+NEXT_PUBLIC_SANITY_API_TOKEN=a_read_only_sanity_token
+NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY=your_web3forms_access_key
+# Optional. Used for robots.txt, the sitemap and page metadata.
+# Defaults to https://alimehdinaqvi-me.vercel.app
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-4. Run the development server:
+Use a **read-only** Sanity token. Anything starting with `NEXT_PUBLIC_` can end up in the
+browser if a client component ever uses it.
+
 ```bash
 npm run dev
-# or
-yarn dev
 ```
 
-## 💫 Deployment
+The site runs at http://localhost:3000. Before pushing, run both checks:
 
-The application can be deployed on platforms like Vercel or Netlify. The build command is:
+```bash
+npm run lint
+```
 
 ```bash
 npm run build
-# or
-yarn build
 ```
 
-## 🔍 SEO Features
+### Sanity Studio
 
-- Dynamic meta tags for each page
-- Optimized images with Next.js Image component
-- Structured data for better search engine visibility
-- Sitemap generation
+```bash
+cd Portfolio-Sanity
+```
 
-## 📱 Responsive Design
+```bash
+npm install
+```
 
-The portfolio is fully responsive and optimized for:
-- Desktop devices
-- Tablets
-- Mobile devices
-- Different screen orientations
+Create `Portfolio-Sanity/.env.local`:
 
-## 🤝 Contributing
+```bash
+SANITY_STUDIO_PROJECT_ID=your_sanity_project_id
+SANITY_STUDIO_DATASET=production
+SANITY_STUDIO_STUDIO_HOST=your_studio_hostname
+```
 
-Feel free to contribute to this project. Any contributions you make are greatly appreciated.
+```bash
+npm run dev
+```
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Studio runs at http://localhost:3333.
 
-## 📞 Contact
+### Seed content
 
-Ali Mehdi Naqvi - 6388842837
+Two scripts write content from the facts in the project notes. They change the live dataset,
+so read them before running. Log in first:
 
-Project Link: (https://github.com/alimehdi04/portfolio.git)
+```bash
+npx sanity login
+```
+
+Then, from `Portfolio-Sanity/`, run whichever you need. The first writes the five featured
+projects, the second the About page content:
+
+```bash
+npx sanity exec scripts/seed-projects.ts --with-user-token
+```
+
+```bash
+npx sanity exec scripts/seed-profile.ts --with-user-token
+```
+
+Running a script again overwrites the fields it sets, so make lasting edits in the script.
+
+## Deploy
+
+Vercel builds every push. Production builds come from `main`, and other branches get
+preview URLs.
+
+The project's **Root Directory** must be `Portfolio-frontend/portfolio`. Add the same
+`NEXT_PUBLIC_*` variables as above under Settings, then Environment Variables.
+
+## Contact
+
+- Email: alimehdinaqvi05@gmail.com
+- GitHub: https://github.com/alimehdi04
+- LinkedIn: https://linkedin.com/in/alimehdinaqvi
