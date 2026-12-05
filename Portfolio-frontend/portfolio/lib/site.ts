@@ -1,7 +1,7 @@
 // Public URL of the site, used for metadata, robots.txt and the sitemap.
 // Set NEXT_PUBLIC_SITE_URL in Vercel when a custom domain is added.
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-one-beta-51.vercel.app'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://alimehdinaqvi-me.vercel.app'
 ).replace(/\/$/, '');
 
 export function formatMonthYear(date?: string) {

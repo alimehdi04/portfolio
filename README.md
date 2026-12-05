@@ -3,7 +3,7 @@
 A modern, dynamic portfolio website built with Next.js, TypeScript, and Sanity Studio.
 
 ## 🚀 Live Demo  
-Check out the live version here: [portfolio-one-beta-51.vercel.app](https://portfolio-one-beta-51.vercel.app)
+Check out the live version here: [alimehdinaqvi-me.vercel.app](https://alimehdinaqvi-me.vercel.app)
 
 ## 🚀 Features
 
