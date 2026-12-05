@@ -2,6 +2,8 @@
 // render on the server with no empty state. Every number below comes from
 // CLAUDE.md "Facts you may use".
 
+import PitchMarks from "./PitchMarks";
+
 const evidence = [
   {
     figure: "500+",
@@ -30,8 +32,9 @@ const evidence = [
 
 export default function Hero() {
   return (
-    <section className="hero-grid border-b border-line bg-ink text-paper">
-      <div className="mx-auto grid max-w-6xl gap-14 px-6 pb-20 pt-32 sm:px-8 md:pt-40 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pb-28">
+    <section className="hero-grid relative overflow-hidden border-b border-line bg-ink text-paper">
+      <PitchMarks />
+      <div className="relative mx-auto grid max-w-6xl gap-14 px-6 pb-20 pt-32 sm:px-8 md:pt-40 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pb-28">
         <div>
           <h1 className="text-[2.75rem] font-extrabold leading-[0.95] tracking-[-0.02em] sm:text-7xl lg:text-[5.25rem]">
             Ali Mehdi

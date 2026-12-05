@@ -185,6 +185,16 @@ song lyrics.
 - **404**: the heading reads "Offside. This page doesn't exist."
 - **Footer**: "Available for the January 2027 transfer window.", with a plain line under it
   for anyone who doesn't follow football.
+- **Hidden pitch**: `components/PitchMarks.tsx` draws faint pitch markings (halfway line,
+  centre circle, boxes, spots, arcs) into the background of the hero and the 404 page. It
+  uses the grid's line colour, so you only see it if you look.
+- **Typed secrets** (home page only, `components/SecretKeys.tsx`): typing `ynwa` shows
+  "YNWA. Back to the code." and typing `salah` shows "Mohamed Salah, number 11. Still my
+  favourite player." for four seconds. Typing inside form fields doesn't trigger it, and
+  nothing on the site hints at it.
+- **Text selection**: highlighted text is ink on red.
+- The lyrics of "You'll Never Walk Alone" are left out on purpose. The song is still under
+  copyright, so only the initials YNWA appear.
 
 ## Checks run
 
