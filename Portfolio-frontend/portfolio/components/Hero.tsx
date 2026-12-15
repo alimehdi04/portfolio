@@ -2,7 +2,7 @@
 // render on the server with no empty state. Every number below comes from
 // CLAUDE.md "Facts you may use".
 
-import PitchBall from "./PitchBall";
+import PitchBall from "./PitchBallLazy";
 import PitchMarks from "./PitchMarks";
 
 const evidence = [

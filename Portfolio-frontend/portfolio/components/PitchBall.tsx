@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { LazyMotion, animate, m, useMotionValue, useTransform, type Transition } from 'motion/react';
 
 // Easter egg on the home hero: a small ball on the pitch's centre spot. Drag it
 // (or focus it and press Enter) into either six-yard box to score; if those are
@@ -8,6 +9,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 // Targets are read from the drawn pitch in PitchMarks.tsx (data-pitch-centre,
 // data-goal, data-goal-area), because the drawing is scaled with
 // preserveAspectRatio="slice". canvas-confetti loads on the first goal only.
+//
+// This version uses Motion (motion/react) for drag, momentum, springs and the
+// "GOAL!" pop. Its features load lazily via ./motionFeatures.
 
 type Point = { x: number; y: number };
 type Box = { left: number; top: number; right: number; bottom: number };
@@ -20,9 +24,14 @@ const MIN_WIDTH = 768;
 const STORAGE_KEY = 'amn-goals';
 // Hero elements the ball must never come to rest on.
 const OBSTACLES = 'h1, h2, p, a, dt, dd';
+const RETURN_SPRING = { type: 'spring', stiffness: 260, damping: 22 } as const;
+
+const loadFeatures = () => import('./motionFeatures').then((mod) => mod.default);
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function toBox(rect: DOMRect, origin: DOMRect): Box {
   return {
@@ -48,51 +57,52 @@ function readGoals(): number {
 
 export default function PitchBall() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const ballRef = useRef<HTMLButtonElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
-  const goalTextRef = useRef<HTMLParagraphElement>(null);
-
   const layoutRef = useRef<Layout | null>(null);
-  const posRef = useRef<Point>({ x: 0, y: 0 });
-  const dragRef = useRef<{ id: number; offset: Point; samples: { x: number; y: number; t: number }[] } | null>(null);
   const busyRef = useRef(false);
 
+  // Top-left of the ball, relative to the hero section.
+  const bx = useMotionValue(0);
+  const by = useMotionValue(0);
+  // Roll: the ball turns by the distance it travels (arc length / radius).
+  const rotate = useTransform([bx, by], ([x, y]: number[]) => ((x + y) / R) * (180 / Math.PI));
+
   const [layout, setLayout] = useState<Layout | null>(null);
+  const [busy, setBusy] = useState(false);
   const [goals, setGoals] = useState(0);
   // Where the hint sits relative to the ball (null = nowhere clear, so hidden).
   const [hintAt, setHintAt] = useState<Point | null>(null);
   const [celebrating, setCelebrating] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  // Only read in the browser: the ball renders after measuring, never on the server.
+  const reduced = layout ? reducedMotion() : false;
 
-  const place = useCallback((p: Point) => {
-    posRef.current = p;
-    if (ballRef.current) ballRef.current.style.transform = `translate(${p.x - R}px, ${p.y - R}px)`;
-  }, []);
+  const setBusyBoth = (value: boolean) => {
+    busyRef.current = value;
+    setBusy(value);
+  };
+
+  const pos = useCallback((): Point => ({ x: bx.get() + R, y: by.get() + R }), [bx, by]);
+
+  const place = useCallback(
+    (p: Point) => {
+      bx.stop();
+      by.stop();
+      bx.set(p.x - R);
+      by.set(p.y - R);
+    },
+    [bx, by],
+  );
 
   const animateTo = useCallback(
-    async (to: Point, duration: number, easing = 'cubic-bezier(.2,.8,.2,1)') => {
-      const ball = ballRef.current;
-      const from = posRef.current;
-      if (!ball || reducedMotion() || duration === 0) {
-        place(to);
-        return;
-      }
-      const anim = ball.animate(
-        [
-          { transform: `translate(${from.x - R}px, ${from.y - R}px)` },
-          { transform: `translate(${to.x - R}px, ${to.y - R}px)` },
-        ],
-        { duration, easing },
-      );
-      place(to); // final position, so the ball stays there after the animation
-      // Don't let game logic wait on frames: background or throttled tabs can
-      // stall animations, so continue after the planned duration regardless.
-      await Promise.race([
-        anim.finished.catch(() => undefined),
-        new Promise((r) => setTimeout(r, duration + 50)),
-      ]);
+    async (to: Point, transition: Transition = RETURN_SPRING, maxMs = 1200) => {
+      if (reducedMotion()) return place(to);
+      const runs = [animate(bx, to.x - R, transition), animate(by, to.y - R, transition)];
+      // Don't let game logic wait on frames: throttled tabs can stall animations.
+      await Promise.race([Promise.all(runs), wait(maxMs)]);
+      place(to);
     },
-    [place],
+    [bx, by, place],
   );
 
   // Measure the pitch and the hero content. Re-run on resize.
@@ -141,9 +151,8 @@ export default function PitchBall() {
       !!left &&
       !!right &&
       !obstacles.some((o) => overlaps(ballBox(centre), o));
-    const goalsBoxes = { left: left!, right: right! };
 
-    const next = usable ? { centre, goals: goalsBoxes, obstacles, width, height } : null;
+    const next = usable ? { centre, goals: { left: left!, right: right! }, obstacles, width, height } : null;
     layoutRef.current = next;
     setLayout(next);
     if (next) place(centre);
@@ -162,12 +171,10 @@ export default function PitchBall() {
     };
   }, [measure]);
 
-  // Put the ball on the spot once it renders. The hint goes under the ball:
-  // centred, else left- or right-aligned to it, whichever clears all hero text.
-  // If none does (narrow column gutter), it stays hidden.
+  // The hint goes under the ball's rest spot: centred, else left- or
+  // right-aligned to it, whichever clears all hero text. Otherwise hidden.
   useLayoutEffect(() => {
     if (!layout) return;
-    place(posRef.current);
     const hint = hintRef.current;
     if (!hint) return;
     const w = hint.offsetWidth;
@@ -181,22 +188,7 @@ export default function PitchBall() {
     };
     const left = lefts.find(fits);
     setHintAt(left === undefined ? null : { x: left, y: top });
-  }, [layout, place, goals]);
-
-  // Pop the "GOAL!" text in and out.
-  useEffect(() => {
-    const el = goalTextRef.current;
-    if (!celebrating || !el) return;
-    const frames = reducedMotion()
-      ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }]
-      : [
-          { opacity: 0, transform: 'scale(0.6)' },
-          { opacity: 1, transform: 'scale(1.08)', offset: 0.15 },
-          { opacity: 1, transform: 'scale(1)', offset: 0.8 },
-          { opacity: 0, transform: 'scale(1)' },
-        ];
-    el.animate(frames, { duration: 1500, easing: 'ease-out', fill: 'forwards' });
-  }, [celebrating]);
+  }, [layout, goals]);
 
   const score = useCallback(
     async (side: Side) => {
@@ -230,9 +222,9 @@ export default function PitchBall() {
             disableForReducedMotion: true,
           });
         }
-        await new Promise((r) => setTimeout(r, 700));
+        await wait(700);
       }
-      await animateTo(lay.centre, 550);
+      await animateTo(lay.centre);
     },
     [animateTo],
   );
@@ -241,74 +233,22 @@ export default function PitchBall() {
   const settle = useCallback(async () => {
     const lay = layoutRef.current;
     if (!lay) return;
-    const p = posRef.current;
+    const p = pos();
     const side = (['left', 'right'] as Side[]).find((s) => inside(p, lay.goals[s]));
     if (side) return score(side);
-    if (lay.obstacles.some((o) => overlaps(ballBox(p), o))) await animateTo(lay.centre, 400);
-  }, [animateTo, score]);
+    if (lay.obstacles.some((o) => overlaps(ballBox(p), o))) await animateTo(lay.centre);
+  }, [animateTo, pos, score]);
 
-  const clamp = (p: Point, lay: Layout): Point => ({
-    x: Math.min(Math.max(p.x, R), lay.width - R),
-    y: Math.min(Math.max(p.y, R), lay.height - R),
-  });
-
-  function sectionPoint(e: React.PointerEvent): Point {
-    const origin = rootRef.current!.parentElement!.getBoundingClientRect();
-    return { x: e.clientX - origin.left, y: e.clientY - origin.top };
-  }
-
-  function onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    // preventDefault stops text selection while dragging, but it also stops the
-    // button taking focus on click. Focus it ourselves so Enter/Space work after
-    // clicking or dragging the ball.
-    e.preventDefault();
-    e.currentTarget.focus({ preventScroll: true });
-    if (busyRef.current || !layoutRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const p = sectionPoint(e);
-    dragRef.current = {
-      id: e.pointerId,
-      offset: { x: p.x - posRef.current.x, y: p.y - posRef.current.y },
-      samples: [{ ...p, t: e.timeStamp }],
-    };
-  }
-
-  function onPointerMove(e: React.PointerEvent<HTMLButtonElement>) {
-    const drag = dragRef.current;
-    const lay = layoutRef.current;
-    if (!drag || drag.id !== e.pointerId || !lay) return;
-    const p = sectionPoint(e);
-    drag.samples = [...drag.samples.filter((s) => e.timeStamp - s.t < 100), { ...p, t: e.timeStamp }];
-    place(clamp({ x: p.x - drag.offset.x, y: p.y - drag.offset.y }, lay));
-  }
-
-  async function onPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
-    const drag = dragRef.current;
-    const lay = layoutRef.current;
-    if (!drag || drag.id !== e.pointerId || !lay) return;
-    dragRef.current = null;
-    busyRef.current = true;
+  async function onDragEnd() {
+    setBusyBoth(true);
     try {
-      // A little follow-through, so a quick flick toward goal carries on.
-      const first = drag.samples[0];
-      const last = drag.samples[drag.samples.length - 1];
-      const dt = last.t - first.t;
-      if (!reducedMotion() && dt > 0) {
-        const vx = (last.x - first.x) / dt;
-        const vy = (last.y - first.y) / dt;
-        const glide = Math.min(Math.hypot(vx, vy) * 150, 120);
-        if (glide > 4) {
-          const speed = Math.hypot(vx, vy);
-          const to = clamp(
-            { x: posRef.current.x + (vx / speed) * glide, y: posRef.current.y + (vy / speed) * glide },
-            lay,
-          );
-          await animateTo(to, 150, 'ease-out');
-        }
-      }
+      // Let Motion's momentum glide finish (capped), then judge where it stopped.
+      const start = performance.now();
+      await wait(30);
+      while ((bx.isAnimating() || by.isAnimating()) && performance.now() - start < 900) await wait(30);
       await settle();
     } finally {
-      busyRef.current = false;
+      setBusyBoth(false);
     }
   }
 
@@ -317,79 +257,96 @@ export default function PitchBall() {
     e.preventDefault();
     const lay = layoutRef.current;
     if (busyRef.current || !lay) return;
-    busyRef.current = true;
+    setBusyBoth(true);
     try {
-      const p = posRef.current;
+      const p = pos();
       const dist = (b: Box) => Math.hypot(boxCentre(b).x - p.x, boxCentre(b).y - p.y);
       const side: Side = dist(lay.goals.left) <= dist(lay.goals.right) ? 'left' : 'right';
-      await animateTo(boxCentre(lay.goals[side]), 450, 'cubic-bezier(.3,.7,.4,1)');
+      await animateTo(boxCentre(lay.goals[side]), { duration: 0.45, ease: [0.3, 0.7, 0.4, 1] }, 900);
       await score(side);
     } finally {
-      busyRef.current = false;
+      setBusyBoth(false);
     }
   }
 
   return (
-    <div ref={rootRef} className="pointer-events-none absolute inset-0 hidden md:block">
-      {layout && (
-        <>
-          <button
-            ref={ballRef}
-            type="button"
-            aria-label="Football: drag it into a goal, or press Enter to shoot"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onKeyDown={onKeyDown}
-            className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
-            style={{ width: SIZE, height: SIZE, transform: `translate(${layout.centre.x - R}px, ${layout.centre.y - R}px)` }}
-          >
-            <svg viewBox="0 0 28 28" width={SIZE} height={SIZE} aria-hidden="true">
-              <circle cx="14" cy="14" r="13" fill="#E8E3D5" stroke="#0E1621" strokeWidth="1.5" />
-              <path d="M14 8.5 18.6 11.8 16.9 17.2H11.1L9.4 11.8Z" fill="#0E1621" />
-              <path
-                d="M14 8.5V2M18.6 11.8 24.8 9.8M16.9 17.2 20.7 22.4M11.1 17.2 7.3 22.4M9.4 11.8 3.2 9.8"
-                stroke="#0E1621"
-                strokeWidth="1.2"
-              />
-            </svg>
-          </button>
-
-          <p
-            ref={hintRef}
-            aria-hidden="true"
-            className={`absolute whitespace-nowrap font-mono text-[11px] leading-tight text-muted ${
-              hintAt ? '' : 'invisible'
-            }`}
-            style={{ left: hintAt?.x ?? 0, top: hintAt?.y ?? 0 }}
-          >
-            {goals > 0 ? (
-              `goals: ${goals}`
-            ) : (
-              <>
-                psst,
-                <br />
-                try scoring
-              </>
-            )}
-          </p>
-
-          <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-            <p
-              key={celebrating}
-              ref={goalTextRef}
-              className="font-extrabold tracking-[-0.03em] text-accent opacity-0"
-              style={{ fontSize: 'clamp(5rem, 14vw, 11rem)' }}
+    <LazyMotion features={loadFeatures} strict>
+      <div ref={rootRef} className="pointer-events-none absolute inset-0 hidden md:block">
+        {layout && (
+          <>
+            <m.button
+              type="button"
+              aria-label="Football: drag it into a goal, or press Enter to shoot"
+              drag={!busy}
+              dragConstraints={rootRef}
+              dragElastic={0}
+              dragMomentum={!reduced}
+              dragTransition={{ power: 0.25, timeConstant: 160 }}
+              onDragEnd={onDragEnd}
+              whileHover={reduced ? undefined : { scale: 1.08 }}
+              whileDrag={reduced ? undefined : { scale: 1.15 }}
+              // Focus on press so Enter/Space work after clicking or dragging.
+              onPointerDownCapture={(e) => e.currentTarget.focus({ preventScroll: true })}
+              onKeyDown={onKeyDown}
+              className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
+              style={{ width: SIZE, height: SIZE, x: bx, y: by }}
             >
-              GOAL!
+              <m.svg
+                viewBox="0 0 28 28"
+                width={SIZE}
+                height={SIZE}
+                aria-hidden="true"
+                style={reduced ? undefined : { rotate }}
+              >
+                <circle cx="14" cy="14" r="13" fill="#E8E3D5" stroke="#0E1621" strokeWidth="1.5" />
+                <path d="M14 8.5 18.6 11.8 16.9 17.2H11.1L9.4 11.8Z" fill="#0E1621" />
+                <path
+                  d="M14 8.5V2M18.6 11.8 24.8 9.8M16.9 17.2 20.7 22.4M11.1 17.2 7.3 22.4M9.4 11.8 3.2 9.8"
+                  stroke="#0E1621"
+                  strokeWidth="1.2"
+                />
+              </m.svg>
+            </m.button>
+
+            <p
+              ref={hintRef}
+              aria-hidden="true"
+              className={`absolute whitespace-nowrap font-mono text-[11px] leading-tight text-muted ${
+                hintAt ? '' : 'invisible'
+              }`}
+              style={{ left: hintAt?.x ?? 0, top: hintAt?.y ?? 0 }}
+            >
+              {goals > 0 ? (
+                `goals: ${goals}`
+              ) : (
+                <>
+                  psst,
+                  <br />
+                  try scoring
+                </>
+              )}
             </p>
-          </div>
-        </>
-      )}
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-    </div>
+
+            <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              {celebrating > 0 && (
+                <m.p
+                  key={celebrating}
+                  className="font-extrabold tracking-[-0.03em] text-accent"
+                  style={{ fontSize: 'clamp(5rem, 14vw, 11rem)' }}
+                  initial={{ opacity: 0, scale: reduced ? 1 : 0.6 }}
+                  animate={{ opacity: [0, 1, 1, 0], scale: reduced ? 1 : [0.6, 1.08, 1, 1] }}
+                  transition={{ duration: 1.5, times: [0, 0.15, 0.8, 1], ease: 'easeOut' }}
+                >
+                  GOAL!
+                </m.p>
+              )}
+            </div>
+          </>
+        )}
+        <p role="status" aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
+      </div>
+    </LazyMotion>
   );
 }
