@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // Easter egg on the home hero: a small ball on the pitch's centre spot. Drag it
-// (or focus it and press Enter) into either six-yard box to score; if those are
+// into either six-yard box to score; if those are
 // cropped off screen, the visible part of the penalty box counts instead.
 // Targets are read from the drawn pitch in PitchMarks.tsx (data-pitch-centre,
 // data-goal, data-goal-area), because the drawing is scaled with
@@ -48,7 +48,7 @@ function readGoals(): number {
 
 export default function PitchBall() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const ballRef = useRef<HTMLButtonElement>(null);
+  const ballRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const goalTextRef = useRef<HTMLParagraphElement>(null);
 
@@ -257,12 +257,8 @@ export default function PitchBall() {
     return { x: e.clientX - origin.left, y: e.clientY - origin.top };
   }
 
-  function onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    // preventDefault stops text selection while dragging, but it also stops the
-    // button taking focus on click. Focus it ourselves so Enter/Space work after
-    // clicking or dragging the ball.
-    e.preventDefault();
-    e.currentTarget.focus({ preventScroll: true });
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    e.preventDefault(); // no text selection while dragging
     if (busyRef.current || !layoutRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = sectionPoint(e);
@@ -273,7 +269,7 @@ export default function PitchBall() {
     };
   }
 
-  function onPointerMove(e: React.PointerEvent<HTMLButtonElement>) {
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     const lay = layoutRef.current;
     if (!drag || drag.id !== e.pointerId || !lay) return;
@@ -282,7 +278,7 @@ export default function PitchBall() {
     place(clamp({ x: p.x - drag.offset.x, y: p.y - drag.offset.y }, lay));
   }
 
-  async function onPointerUp(e: React.PointerEvent<HTMLButtonElement>) {
+  async function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
     const lay = layoutRef.current;
     if (!drag || drag.id !== e.pointerId || !lay) return;
@@ -312,36 +308,20 @@ export default function PitchBall() {
     }
   }
 
-  async function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    const lay = layoutRef.current;
-    if (busyRef.current || !lay) return;
-    busyRef.current = true;
-    try {
-      const p = posRef.current;
-      const dist = (b: Box) => Math.hypot(boxCentre(b).x - p.x, boxCentre(b).y - p.y);
-      const side: Side = dist(lay.goals.left) <= dist(lay.goals.right) ? 'left' : 'right';
-      await animateTo(boxCentre(lay.goals[side]), 450, 'cubic-bezier(.3,.7,.4,1)');
-      await score(side);
-    } finally {
-      busyRef.current = false;
-    }
-  }
-
   return (
     <div ref={rootRef} className="pointer-events-none absolute inset-0 hidden md:block">
       {layout && (
         <>
-          <button
+          {/* Mouse/touch-only toy, so it's decorative: hidden from screen readers
+              and not in the tab order. Goals are still announced below. */}
+          <div
             ref={ballRef}
-            type="button"
-            aria-label="Football: drag it into a goal, or press Enter to shoot"
+            aria-hidden="true"
+            data-pitch-ball
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
-            onKeyDown={onKeyDown}
             className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
             style={{ width: SIZE, height: SIZE, transform: `translate(${layout.centre.x - R}px, ${layout.centre.y - R}px)` }}
           >
@@ -354,7 +334,7 @@ export default function PitchBall() {
                 strokeWidth="1.2"
               />
             </svg>
-          </button>
+          </div>
 
           <p
             ref={hintRef}
