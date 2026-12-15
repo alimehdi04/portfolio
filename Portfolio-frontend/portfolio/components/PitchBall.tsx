@@ -258,8 +258,12 @@ export default function PitchBall() {
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    if (busyRef.current || !layoutRef.current) return;
+    // preventDefault stops text selection while dragging, but it also stops the
+    // button taking focus on click. Focus it ourselves so Enter/Space work after
+    // clicking or dragging the ball.
     e.preventDefault();
+    e.currentTarget.focus({ preventScroll: true });
+    if (busyRef.current || !layoutRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = sectionPoint(e);
     dragRef.current = {
