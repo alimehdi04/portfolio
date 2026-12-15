@@ -202,12 +202,14 @@ song lyrics.
   `sessionStorage`, so it lasts for the tab. Drops that would cover text or a button roll
   the ball back to the centre. It only appears when both goals are on screen and the window
   is at least 768px wide. With reduced motion there's no confetti and "GOAL!" just fades.
-  On this branch it uses Motion (`motion/react`) for drag, momentum, the spring back to the
-  spot and the rolling spin. The whole ball loads after the page and only on screens 768px
-  or wider (`components/PitchBallLazy.tsx`), so phones download none of it. Drag limits are
-  given as numbers in the ball's own x/y space: a ref-based `dragConstraints` measured the
-  ball with its centre-spot offset and pushed it off the left edge. `canvas-confetti`
-  (about 4 kB) loads only on the first goal.
+  It uses Motion (`motion/react`) for drag, momentum, the spring back to the spot and the
+  rolling spin. The whole ball loads after the page and only on screens 768px or wider
+  (`components/PitchBallLazy.tsx`), so home first-load JS stays at 138 kB and phones download
+  none of it; desktop visitors fetch about 63 kB more after load. Drag limits are given as
+  numbers in the ball's own x/y space: a ref-based `dragConstraints` measured the ball with
+  its centre-spot offset and pushed it off the left edge. `canvas-confetti` (about 4 kB)
+  loads only on the first goal. A plain pointer-events version also exists on the
+  `pitch-ball` branch (about 3 kB) if the extra weight ever matters.
 - The lyrics of "You'll Never Walk Alone" are left out on purpose. The song is still under
   copyright, so only the initials YNWA appear.
 

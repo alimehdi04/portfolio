@@ -4,14 +4,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { LazyMotion, animate, m, useMotionValue, useTransform, type Transition } from 'motion/react';
 
 // Easter egg on the home hero: a small ball on the pitch's centre spot. Drag it
-// into either six-yard box to score; if those are
-// cropped off screen, the visible part of the penalty box counts instead.
-// Targets are read from the drawn pitch in PitchMarks.tsx (data-pitch-centre,
-// data-goal, data-goal-area), because the drawing is scaled with
-// preserveAspectRatio="slice". canvas-confetti loads on the first goal only.
+// into either six-yard box to score; if those are cropped off screen, the
+// visible part of the penalty box counts instead. Targets are read from the
+// drawn pitch in PitchMarks.tsx (data-pitch-centre, data-goal, data-goal-area),
+// because the drawing is scaled with preserveAspectRatio="slice".
 //
-// This version uses Motion (motion/react) for drag, momentum, springs and the
-// "GOAL!" pop. Its features load lazily via ./motionFeatures.
+// Motion (motion/react) handles drag, momentum, the spring back to the spot,
+// the rolling spin and the "GOAL!" pop; its features load via ./motionFeatures.
+// PitchBallLazy loads this whole component after the page, on wide screens only.
+// canvas-confetti loads on the first goal only.
 
 type Point = { x: number; y: number };
 type Box = { left: number; top: number; right: number; bottom: number };
