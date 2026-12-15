@@ -193,6 +193,23 @@ song lyrics.
   favourite player." for four seconds. Typing inside form fields doesn't trigger it, and
   nothing on the site hints at it.
 - **Text selection**: highlighted text is ink on red.
+- **A ball you can score with** (home hero, `components/PitchBall.tsx`): a small ball sits on
+  the pitch's centre spot with the hint "psst, try scoring". Drag it into either six-yard box
+  (or the visible part of the penalty box when the ends of the pitch are cropped) to score.
+  It's a mouse and touch toy, so it's hidden from screen readers and skipped by Tab; goals
+  are still announced in a polite live region. "GOAL!" flashes in red, confetti bursts from that goal, the
+  ball returns to the spot and "goals: N" replaces the hint. The count lives in
+  `sessionStorage`, so it lasts for the tab. Drops that would cover text or a button roll
+  the ball back to the centre. It only appears when both goals are on screen and the window
+  is at least 768px wide. With reduced motion there's no confetti and "GOAL!" just fades.
+  It uses Motion (`motion/react`) for drag, momentum, the spring back to the spot and the
+  rolling spin. The whole ball loads after the page and only on screens 768px or wider
+  (`components/PitchBallLazy.tsx`), so home first-load JS stays at 138 kB and phones download
+  none of it; desktop visitors fetch about 63 kB more after load. Drag limits are given as
+  numbers in the ball's own x/y space: a ref-based `dragConstraints` measured the ball with
+  its centre-spot offset and pushed it off the left edge. `canvas-confetti` (about 4 kB)
+  loads only on the first goal. A plain pointer-events version also exists on the
+  `pitch-ball` branch (about 3 kB) if the extra weight ever matters.
 - The lyrics of "You'll Never Walk Alone" are left out on purpose. The song is still under
   copyright, so only the initials YNWA appear.
 

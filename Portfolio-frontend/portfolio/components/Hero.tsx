@@ -2,6 +2,7 @@
 // render on the server with no empty state. Every number below comes from
 // CLAUDE.md "Facts you may use".
 
+import PitchBall from "./PitchBallLazy";
 import PitchMarks from "./PitchMarks";
 
 const evidence = [
@@ -122,6 +123,8 @@ export default function Hero() {
           </dl>
         </div>
       </div>
+      {/* After the content so the ball stacks above it; only the ball takes pointer events. */}
+      <PitchBall />
     </section>
   );
 }

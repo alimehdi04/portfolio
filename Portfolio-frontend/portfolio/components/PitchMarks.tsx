@@ -25,13 +25,13 @@ export default function PitchMarks({ className = '' }: { className?: string }) {
         <line x1="52.5" y1="0" x2="52.5" y2="68" vectorEffect="non-scaling-stroke" />
         {/* centre circle and spot */}
         <circle cx="52.5" cy="34" r={D} vectorEffect="non-scaling-stroke" />
-        <circle cx="52.5" cy="34" r="0.35" fill="#24313F" fillOpacity={0.6} stroke="none" />
+        <circle data-pitch-centre cx="52.5" cy="34" r="0.35" fill="#24313F" fillOpacity={0.6} stroke="none" />
         {/* penalty boxes */}
-        <rect x="0" y="13.84" width="16.5" height="40.32" vectorEffect="non-scaling-stroke" />
-        <rect x="88.5" y="13.84" width="16.5" height="40.32" vectorEffect="non-scaling-stroke" />
-        {/* six-yard boxes */}
-        <rect x="0" y="24.84" width="5.5" height="18.32" vectorEffect="non-scaling-stroke" />
-        <rect x="99.5" y="24.84" width="5.5" height="18.32" vectorEffect="non-scaling-stroke" />
+        <rect data-goal-area="left" x="0" y="13.84" width="16.5" height="40.32" vectorEffect="non-scaling-stroke" />
+        <rect data-goal-area="right" x="88.5" y="13.84" width="16.5" height="40.32" vectorEffect="non-scaling-stroke" />
+        {/* six-yard boxes: the goal targets for PitchBall (data-goal) */}
+        <rect data-goal="left" x="0" y="24.84" width="5.5" height="18.32" vectorEffect="non-scaling-stroke" />
+        <rect data-goal="right" x="99.5" y="24.84" width="5.5" height="18.32" vectorEffect="non-scaling-stroke" />
         {/* penalty spots */}
         <circle cx="11" cy="34" r="0.35" fill="#24313F" fillOpacity={0.6} stroke="none" />
         <circle cx="94" cy="34" r="0.35" fill="#24313F" fillOpacity={0.6} stroke="none" />
