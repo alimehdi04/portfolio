@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { LazyMotion, animate, m, useMotionValue, useTransform, type Transition } from 'motion/react';
 
 // Easter egg on the home hero: a small ball on the pitch's centre spot. Drag it
-// (or focus it and press Enter) into either six-yard box to score; if those are
+// into either six-yard box to score; if those are
 // cropped off screen, the visible part of the penalty box counts instead.
 // Targets are read from the drawn pitch in PitchMarks.tsx (data-pitch-centre,
 // data-goal, data-goal-area), because the drawing is scaled with
@@ -242,28 +242,17 @@ export default function PitchBall() {
   async function onDragEnd() {
     setBusyBoth(true);
     try {
-      // Let Motion's momentum glide finish (capped), then judge where it stopped.
+      // Follow Motion's momentum glide (capped). Score the moment the ball
+      // crosses into a goal instead of waiting for the glide to stop; otherwise
+      // judge where it comes to rest.
+      const lay = layoutRef.current;
+      const inGoal = () => !!lay && (['left', 'right'] as Side[]).some((s) => inside(pos(), lay.goals[s]));
       const start = performance.now();
-      await wait(30);
-      while ((bx.isAnimating() || by.isAnimating()) && performance.now() - start < 900) await wait(30);
-      await settle();
-    } finally {
-      setBusyBoth(false);
-    }
-  }
-
-  async function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    const lay = layoutRef.current;
-    if (busyRef.current || !lay) return;
-    setBusyBoth(true);
-    try {
-      const p = pos();
-      const dist = (b: Box) => Math.hypot(boxCentre(b).x - p.x, boxCentre(b).y - p.y);
-      const side: Side = dist(lay.goals.left) <= dist(lay.goals.right) ? 'left' : 'right';
-      await animateTo(boxCentre(lay.goals[side]), { duration: 0.45, ease: [0.3, 0.7, 0.4, 1] }, 900);
-      await score(side);
+      do {
+        if (inGoal()) break;
+        await wait(16);
+      } while ((bx.isAnimating() || by.isAnimating()) && performance.now() - start < 900);
+      await settle(); // settle() stops the glide when it moves the ball itself
     } finally {
       setBusyBoth(false);
     }
@@ -274,20 +263,23 @@ export default function PitchBall() {
       <div ref={rootRef} className="pointer-events-none absolute inset-0 hidden md:block">
         {layout && (
           <>
-            <m.button
-              type="button"
-              aria-label="Football: drag it into a goal, or press Enter to shoot"
+            {/* Mouse/touch-only toy, so it's decorative: hidden from screen readers
+                and not in the tab order. Goals are still announced below. */}
+            <m.div
+              aria-hidden="true"
+              data-pitch-ball
               drag={!busy}
-              dragConstraints={rootRef}
+              // Limits in the same space as the x/y motion values (the ball's
+              // top-left inside the hero). A ref here made Motion measure the
+              // ball *with* its centre-spot offset, shifting the allowed area
+              // left and up by about half the hero.
+              dragConstraints={{ left: 0, top: 0, right: layout.width - SIZE, bottom: layout.height - SIZE }}
               dragElastic={0}
               dragMomentum={!reduced}
               dragTransition={{ power: 0.25, timeConstant: 160 }}
               onDragEnd={onDragEnd}
               whileHover={reduced ? undefined : { scale: 1.08 }}
               whileDrag={reduced ? undefined : { scale: 1.15 }}
-              // Focus on press so Enter/Space work after clicking or dragging.
-              onPointerDownCapture={(e) => e.currentTarget.focus({ preventScroll: true })}
-              onKeyDown={onKeyDown}
               className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
               style={{ width: SIZE, height: SIZE, x: bx, y: by }}
             >
@@ -306,7 +298,7 @@ export default function PitchBall() {
                   strokeWidth="1.2"
                 />
               </m.svg>
-            </m.button>
+            </m.div>
 
             <p
               ref={hintRef}
